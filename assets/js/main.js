@@ -46,7 +46,13 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const headers = document.querySelectorAll('.post-content h2, .post-content h3');
+        // Principle cards live in a carousel. Keep them out of the sidebar so
+        // the principles page lists domain headings only. Other pages are unchanged.
+        const headers = Array.from(document.querySelectorAll('.post-content h2, .post-content h3')).filter(function (header) {
+            if (header.closest('.carousel')) return false;
+            if (document.querySelector('.principles-page') && !header.closest('.domain')) return false;
+            return true;
+        });
         if (headers.length < 1) {
             tocContainer.style.display = 'none';
             return;

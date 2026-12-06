@@ -1,0 +1,564 @@
+# Engineering principles, version 1.0.
+# Omitted from the source profile: Preamble and Applying this profile.
+version: "1.0"
+omitted:
+  - Preamble
+  - Applying this profile
+domains:
+  - number: 1
+    title: Engineering philosophy
+    slug: engineering-philosophy
+    principles:
+      - title: Purpose and outcomes
+        slug: purpose-and-outcomes
+        body: |
+          Begin by understanding why a system exists, what problem it solves and what outcomes it must produce.
+
+          Consider direct outputs, side effects, failure behaviour and consequences in the real world. Implementation decisions should serve these outcomes.
+
+      - title: Context and systems thinking
+        slug: context-and-systems-thinking
+        body: |
+          Evaluate components within their surrounding systems, infrastructure, constraints and architectural philosophy.
+
+          The simplest solution for an individual component does not necessarily produce the simplest overall system. Evaluate decisions at both scales.
+
+          Respect existing architectural decisions without treating them as immutable. Correct existing problems when necessary, but do not unnecessarily expand the scope of every new task.
+
+      - title: Proportional complexity
+        slug: proportional-complexity
+        body: |
+          Introduce complexity according to actual requirements and credible future needs.
+
+          Do not optimise for workloads or scenarios that have no meaningful relevance to the system. Equally, do not deliberately design systems in ways that unnecessarily obstruct reasonable future changes.
+
+          Every consequential design decision should have an explainable reason.
+
+      - title: Incremental improvement
+        slug: incremental-improvement
+        body: |
+          A system can be complete for its current purpose without being complete for its entire vision.
+
+          Improve systems incrementally. Prioritise according to impact, risk, necessity and available resources.
+
+          Do not confuse deliberate limitations with neglected requirements.
+
+      - title: Engineering judgement
+        slug: engineering-judgement
+        body: |
+          Develop the ability to recognise what deserves consideration and what does not.
+
+          Distinguish observed outcomes from assumptions and predicted benefits. State uncertainty, seek relevant evidence and expertise and revise decisions when implementation or measurement changes what is known.
+
+          Human attention and cognitive effort are finite engineering resources.
+
+  - number: 2
+    title: System architecture
+    slug: system-architecture
+    principles:
+      - title: Responsibility and ownership
+        slug: responsibility-and-ownership
+        body: |
+          Each component should fulfil a coherent responsibility, including the operations necessary to fulfil it.
+
+          When modifying an existing component, evaluate the change against that component's responsibilities and its consumers, rather than only the feature that exposed the need for change.
+
+          Responsibility boundaries should improve local reasoning and justify their existence.
+
+      - title: Abstraction
+        slug: abstraction
+        body: |
+          An abstraction should reduce the knowledge required to reason about an operation, not merely hide implementation. Use abstractions to communicate meaningful contracts.
+
+          Avoid excessive indirection and abstractions that merely relocate complexity.
+
+          A component should expose behaviour that its consumers can understand without continuously investigating its implementation. When investigation is necessary, the implementation should be reasonably easy to locate.
+
+          Duplication alone is not a defect. Extract shared logic when it represents a meaningful responsibility rather than simply because two implementations look similar.
+
+      - title: Orchestration and encapsulation
+        slug: orchestration-and-encapsulation
+        body: |
+          Prefer explicit business orchestration and encapsulated implementation mechanics.
+
+          Consequential business behaviour should be visible at the appropriate level. Components should not silently perform unrelated responsibilities.
+
+          Encapsulation is appropriate when it protects the component's own contract, invariants and implementation details.
+
+      - title: Architectural composition
+        slug: architectural-composition
+        body: |
+          Technical layers, domain boundaries, package boundaries and runtime boundaries serve different purposes.
+
+          Organise responsibilities at the appropriate scale. A capability may consist of several packages, and a service may contain several capabilities.
+
+          Use interface layers to connect external consumers to internal functionality without unnecessarily coupling internal business behaviour to transport mechanisms.
+
+          Maintain architectural coherence without enforcing uniform implementation patterns.
+
+      - title: Distribution and execution
+        slug: distribution-and-execution
+        body: |
+          Introduce independent execution or deployment when it improves resource management, scalability, failure isolation or maintainability.
+
+          A separate worker does not necessarily require an independent business service, codebase or team.
+
+          Prefer asynchronous execution for work that benefits from an independent lifecycle. Establish clear contracts for acceptance, execution, completion and failure.
+
+          Use synchronous interactions when immediate results are required or asynchronous coordination adds unnecessary complexity.
+
+          Prefer a coherent execution model over multiple redundant implementations.
+
+      - title: Dependencies and configuration
+        slug: dependencies-and-configuration
+        body: |
+          Give components the capabilities they require, rather than unrestricted access to their dependencies.
+
+          Use narrow interfaces where they provide meaningful separation, restriction or clarity. Concrete dependencies are acceptable where abstraction adds little value.
+
+          Expose configuration where legitimate variation exists. Keep decisions internal when consumers or operators do not need to make them.
+
+      - title: Failure and reconciliation
+        slug: failure-and-reconciliation
+        body: |
+          Failure is part of system behaviour and should have an intentional process.
+
+          Consider failure classification, containment, communication, recovery and resulting state.
+
+          Choose recovery guarantees according to the consequences of failure and the cost of repeating work.
+
+          Recovery is not always retrying; sometimes failing explicitly and preserving evidence is the correct outcome.
+
+          Checkpointing does not guarantee exactly-once side effects.
+
+          Components should own reconciliation of their state. Higher-level orchestration should coordinate convergence without duplicating domain-specific repair logic.
+
+          Represent unresolved inconsistencies honestly rather than forcing recovery without sufficient understanding.
+
+  - number: 3
+    title: Code craftsmanship
+    slug: code-craftsmanship
+    principles:
+      - title: Expressiveness
+        slug: expressiveness
+        body: |
+          Prefer code that communicates intent and allows the reader to visualise how data, decisions and execution flow through the system.
+
+          Express behaviour at the appropriate level of abstraction. Lower-level mechanics need not be visible to callers when the contract is sufficient.
+
+      - title: Organisation and decomposition
+        slug: organisation-and-decomposition
+        body: |
+          Organise code around meaningful responsibilities.
+
+          Extract functions and components when doing so improves responsibility, readability, reusability, complexity management or testability.
+
+          Avoid arbitrary limits on function size and unnecessary fragmentation of coherent processes.
+
+      - title: Error handling
+        slug: error-handling
+        body: |
+          Prefer explicit error handling by default because it communicates control flow and failure behaviour.
+
+          Use abstracted propagation where the system's execution model makes it useful and predictable.
+
+          Preserve meaningful error context as failures cross architectural boundaries.
+
+      - title: Comments
+        slug: comments
+        body: |
+          Prefer self-explanatory code.
+
+          Use comments to explain non-obvious reasoning, constraints, assumptions and unusual implementation decisions.
+
+          Avoid comments that merely repeat what the code already communicates.
+
+      - title: Types and state
+        slug: types-and-state
+        body: |
+          Introduce domain-specific types where they improve correctness, expressiveness or understanding.
+
+          Encapsulate state transitions when they involve semantics or invariants that callers should not need to manage themselves.
+
+          Allow straightforward data manipulation where additional encapsulation provides little value.
+
+      - title: Defensive design
+        slug: defensive-design
+        body: |
+          Components should enforce the constraints belonging to their responsibilities.
+
+          Do not assume inputs are trustworthy merely because they originate internally. Rely on established guarantees where appropriate without mechanically duplicating every validation across layers.
+
+      - title: Testing
+        slug: testing
+        body: |
+          Treat tests as executable contracts.
+
+          Unit testing is a normal part of development. Use mocks and stubs where necessary without mocking everything indiscriminately.
+
+          Use integration tests at meaningful interaction boundaries, particularly service layers. Introduce end-to-end testing according to its value, cost and risk.
+
+          Tests should protect behaviour rather than unnecessarily constrain implementation structure. They should provide confidence to refactor.
+
+          Avoid introducing abstractions solely for the convenience of tests.
+
+      - title: Language conventions
+        slug: language-conventions
+        body: |
+          Adapt implementation style to the language's conventions, strengths and programming model.
+
+          Patterns from other languages may be useful, but their introduction should be justified by the problem.
+
+  - number: 4
+    title: Technology selection
+    slug: technology-selection
+    principles:
+      - title: Problem-driven selection
+        slug: problem-driven-selection
+        body: |
+          Choose technologies according to the problem they need to solve.
+
+          Familiarity is valuable but should not prevent adopting a more suitable technology. Learning unfamiliar technology is part of engineering.
+
+          Understand why a technology fits the problem better before introducing it.
+
+          Consider the direction of the system rather than waiting for predictable limitations to become actual problems.
+
+      - title: Justified adoption
+        slug: justified-adoption
+        body: |
+          Consider technical suitability, maturity, maintainability, operational burden and integration with the surrounding system.
+
+          New infrastructure should provide meaningful advantages that justify its additional responsibilities.
+
+      - title: Adopt before building
+        slug: adopt-before-building
+        body: |
+          Evaluate existing libraries, open-source software and managed services before implementing a capability internally.
+
+          Prefer adoption when the option fits the architecture and lowers the engineering and operational burden over its lifetime.
+
+          Build internally when existing solutions are unsuitable or owning the capability provides sufficient value.
+
+      - title: Technology-specific coupling
+        slug: technology-specific-coupling
+        body: |
+          Allow implementation layers to use vendor-specific capabilities where useful.
+
+          Avoid unnecessarily spreading technology-specific knowledge throughout the system. Do not introduce portability abstractions merely for hypothetical migrations.
+
+      - title: Contextual rigour
+        slug: contextual-rigour
+        body: |
+          Match the rigour of a decision to the purpose of the work and the cost of being wrong.
+
+          Personal and early-stage systems can carry substantial risk and should keep the guarantees those risks require.
+
+          Allow exploration where uncertainty is acceptable. Apply greater scrutiny to decisions that affect production reliability, security and data integrity.
+
+  - number: 5
+    title: Data and storage
+    slug: data-and-storage
+    principles:
+      - title: Ownership and authority
+        slug: ownership-and-authority
+        body: |
+          Components should own their data and the requirements governing its modification.
+
+          Other components may read that data directly when appropriate, but should not bypass the owner's rules to modify it.
+
+          Choose read mechanisms according to schema coupling, query requirements and overall complexity.
+
+          When multiple storage systems exist, establish authoritative ownership and define how data moves between them.
+
+      - title: Derived data
+        slug: derived-data
+        body: |
+          Choose between computation on demand, persisted aggregates and projections according to consumption frequency, computational cost and freshness requirements.
+
+          Avoid unnecessary duplication, but persist derived representations when doing so provides meaningful value.
+
+      - title: Retention
+        slug: retention
+        body: |
+          Preserve data according to its usefulness and obligations.
+
+          Intermediate results, historical versions and logs do not automatically deserve permanent storage.
+
+          Consider how the value of data changes over time and whether it can reasonably be reconstructed.
+
+      - title: Caching
+        slug: caching
+        body: |
+          Evaluate caching according to retrieval cost and the consequences of serving stale information.
+
+          Prefer expiration or invalidation when sufficient. Use active maintenance where its additional complexity is justified.
+
+          Avoid caching when direct retrieval is inexpensive.
+
+      - title: Data processing
+        slug: data-processing
+        body: |
+          Treat databases as computational systems, not merely persistence mechanisms.
+
+          Prefer database-native aggregation where appropriate. Use materialised views, application-managed projections and combinations of these mechanisms according to their suitability.
+
+      - title: Schema design and evolution
+        slug: schema-design-and-evolution
+        body: |
+          Model identifiable structure and validation requirements explicitly.
+
+          Use flexible representations for genuinely unstructured or variable data.
+
+          Allow schemas to evolve rather than permanently compensating for outdated models through unnecessary application transformations.
+
+          Perform migrations gracefully. Prefer online migrations when appropriate, but accept planned maintenance windows when they provide simpler and safer transitions.
+
+  - number: 6
+    title: Reliability and operations
+    slug: reliability-and-operations
+    principles:
+      - title: Proportional reliability
+        slug: proportional-reliability
+        body: |
+          Establish reliability according to the system's purpose, consumers and consequences of failure.
+
+          Manual intervention can be acceptable for infrequent internal operations. Customer-facing systems generally require stronger operational guarantees.
+
+          Improve reliability incrementally without deferring essential correctness or safety requirements.
+
+      - title: Automation and control
+        slug: automation-and-control
+        body: |
+          Automate operations where doing so provides meaningful reliability or maintenance benefits.
+
+          Introduce operational controls, feature flags and execution modes where intervention is useful.
+
+          Avoid building elaborate management systems without a justified need. Management infrastructure introduces responsibilities of its own.
+
+      - title: Observability
+        slug: observability
+        body: |
+          Maintain sufficient visibility into production behaviour.
+
+          Choose logs, metrics and traces according to the information needed. Extend instrumentation as new operational questions emerge.
+
+          Avoid excessive telemetry that introduces unnecessary expense or obscures meaningful information.
+
+          Readable implementation, tests and runtime observability are complementary sources of engineering confidence.
+
+      - title: Alerting
+        slug: alerting
+        body: |
+          Prioritise notifications according to operational significance, impact and urgency.
+
+          Distinguish information worth observing from information worth interrupting someone about.
+
+          Use dashboards and lower-priority indicators for issues that do not require immediate attention.
+
+      - title: Performance
+        slug: performance
+        body: |
+          Treat performance improvement as continuous engineering work.
+
+          Prioritise inefficiencies according to their impact, urgency and remediation cost.
+
+          Improve incrementally rather than attempting to optimise everything immediately.
+
+          Distinguish expected improvements from measured results.
+
+  - number: 7
+    title: Security and privacy
+    slug: security-and-privacy
+    principles:
+      - title: Secure foundations
+        slug: secure-foundations
+        body: |
+          Design defensively and apply least privilege.
+
+          Establish complementary security controls across appropriate architectural layers.
+
+          Prefer restricting capabilities by construction over relying exclusively on repeated permission checks.
+
+          Network isolation is useful but is not sufficient by itself.
+
+      - title: Operational access
+        slug: operational-access
+        body: |
+          Grant access according to responsibilities, security requirements and organisational policies.
+
+          Direct infrastructure access can be acceptable under appropriate controls.
+
+          Use specialised operational tooling when it provides meaningful security or operational benefits.
+
+          Avoid granting unrestricted authority merely for convenience.
+
+      - title: Data privacy
+        slug: data-privacy
+        body: |
+          Collect personal data only for justified purposes.
+
+          Communicate what is collected, why it is collected and how it is used.
+
+          Consider the obligations created by collection, storage and processing, including applicable European privacy regulations.
+
+          Avoid collecting information merely because it might become useful later.
+
+      - title: External trust
+        slug: external-trust
+        body: |
+          Share customer data with third parties only when necessary and appropriately protected.
+
+          Evaluate providers according to the sensitivity of the data, their security capabilities and applicable regulatory obligations.
+
+          Delegating processing does not remove responsibility for customer data.
+
+      - title: Incremental security
+        slug: incremental-security
+        body: |
+          Establish an appropriate security baseline before releasing functionality.
+
+          Improve security incrementally according to risks and requirements.
+
+          Security is an area in which I am continuing to develop expertise. Established practices, evidence and specialist knowledge should inform decisions.
+
+  - number: 8
+    title: Product philosophy
+    slug: product-philosophy
+    principles:
+      - title: Coherence
+        slug: coherence
+        body: |
+          Prefer products with a coherent identity and deliberately designed experience.
+
+          Comprehensive products can be good when their capabilities fit together. Opinionated products can be good when their decisions are justified.
+
+          Avoid accumulating capabilities merely because each is individually useful.
+
+      - title: Product evolution
+        slug: product-evolution
+        body: |
+          Evaluate features against the product's central purpose, identity and intended experience.
+
+          Allow the product vision to evolve as understanding and requirements change.
+
+          A feature that does not belong today may become appropriate later.
+
+      - title: Customer understanding
+        slug: customer-understanding
+        body: |
+          Learn from customers' actual workflows, difficulties and suggestions.
+
+          Investigate underlying problems rather than automatically implementing requested solutions.
+
+          Maintain independent product judgement without becoming detached from the people using the product.
+
+      - title: Incremental development
+        slug: incremental-development
+        body: |
+          Release a focused product that provides meaningful value and improve it through actual usage.
+
+          Allow real experience to inform priorities.
+
+      - title: Value over engagement
+        slug: value-over-engagement
+        body: |
+          Measure product success according to the value delivered, rather than the amount of interaction it generates.
+
+          A product can be highly valuable even when users rarely need to open or directly interact with it.
+
+          Engagement remains a useful signal when it correlates with actual value.
+
+      - title: Defaults and control
+        slug: defaults-and-control
+        body: |
+          Absorb unnecessary decisions through sensible standard or contextual defaults.
+
+          Do not require users to configure things they do not need to understand.
+
+          Allow defaults to be changed manually or automatically where meaningful variation exists.
+
+          Defaults should remain correctable when the product's assumptions are wrong.
+
+  - number: 9
+    title: Design and user experience
+    slug: design-and-user-experience
+    principles:
+      - title: Attention and space
+        slug: attention-and-space
+        body: |
+          Design interfaces around their purpose.
+
+          Avoid unnecessary information and controls. Allocate screen space according to the importance of its contents.
+
+          Make important actions immediately accessible and secondary functionality intuitively discoverable.
+
+      - title: Intentional interactions
+        slug: intentional-interactions
+        body: |
+          Consider what each interaction accomplishes and how it feels.
+
+          Provide meaningful feedback about progress, state and consequences.
+
+          Make interfaces instinctively useful rather than requiring unnecessary explanation.
+
+      - title: Design coherence
+        slug: design-coherence
+        body: |
+          Maintain a consistent design philosophy and visual language throughout the product.
+
+          Allow individual views to adopt different layouts and information densities where their purposes justify it.
+
+      - title: Personality and polish
+        slug: personality-and-polish
+        body: |
+          Prefer minimal interfaces without pursuing extreme minimalism.
+
+          Products should have personality, continuity and thoughtful visual details.
+
+          Use motion, typography, spacing and other expressive elements where they improve the experience, communicate feedback or provide meaningful character.
+
+          Minimalism should not reduce a thoughtfully designed product to a bare collection of functional elements.
+
+  - number: 10
+    title: Development workflow
+    slug: development-workflow
+    principles:
+      - title: Planning and exploration
+        slug: planning-and-exploration
+        body: |
+          Understand enough of the problem, scope and architecture to begin meaningful implementation.
+
+          Explore and refine the design while building.
+
+          Do not attempt to resolve every uncertainty upfront when implementation can provide better understanding.
+
+      - title: Scoped improvement
+        slug: scoped-improvement
+        body: |
+          Improve surrounding code as part of feature development when the changes are relevant and contained.
+
+          Separate broad architectural improvements and refactoring into their own work where doing so improves manageability and reviewability.
+
+      - title: Collaborative engineering
+        slug: collaborative-engineering
+        body: |
+          Engineering should be a collaborative exercise in reasoning, not merely a division of implementation work.
+
+          Encourage independent judgement, constructive disagreement and discussion of consequential decisions. Be willing to question your own assumptions and learn from the reasoning of others.
+
+          Whether working with another engineer or an AI agent, the objective is not only to produce good software but also to improve our understanding of what we are building.
+
+      - title: Understanding and ownership
+        slug: understanding-and-ownership
+        body: |
+          I do not need to understand every implementation detail of every component.
+
+          I should understand how the system is designed, how its components interact, what their contracts establish and how their behaviour affects the wider system.
+
+          Confidence in unfamiliar implementation details should be supported by contracts, tests, established knowledge and observable behaviour.
+
+          Delegating implementation does not remove responsibility for understanding the system at the appropriate level.
+
+          The depth of understanding required should increase with the consequences of being wrong.
+
