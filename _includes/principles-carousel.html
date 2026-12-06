@@ -20,11 +20,10 @@
           {% endif %}
         {% endfor %}
         {% for annotation in principle.annotations %}
-          {% assign label = annotation.number | prepend: "0" | slice: -2, 2 %}
         <aside class="principle-annotation" id="{{ annotation.slug }}">
           <button type="button" class="principle-note-toggle" aria-expanded="false" aria-controls="{{ annotation.slug }}-body">Note</button>
           <div class="principle-annotation-body" id="{{ annotation.slug }}-body">
-            <h4 class="principle-annotation-title">{{ label }}. {{ annotation.title | escape }}</h4>
+            <h4 class="principle-annotation-title">{{ annotation.title | escape }}</h4>
             {% assign note_paragraphs = annotation.body | strip | newline_to_br | split: "<br />" %}
             {% for paragraph in note_paragraphs %}
               {% assign text = paragraph | strip %}

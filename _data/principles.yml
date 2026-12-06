@@ -170,16 +170,6 @@ domains:
           Components should own reconciliation of their state. Higher-level orchestration should coordinate convergence without duplicating domain-specific repair logic.
 
           Represent unresolved inconsistencies honestly rather than forcing recovery without sufficient understanding.
-        annotations:
-          - number: 8
-            title: Not everything needs to be resolved immediately
-            slug: not-everything-needs-to-be-resolved-immediately
-            body: |
-              Consider a system that maintains derived information. Whenever the underlying data changes, the system could immediately recompute everything affected by that change.
-
-              Alternatively, it could record that the derived information is no longer current and recompute it when it is next needed.
-
-              If the freshness requirements allow it, I would consider the latter. Some of that information may never be accessed again, or the underlying data might change several more times before anyone needs it.
 
   - number: 3
     title: Code craftsmanship
@@ -353,6 +343,16 @@ domains:
           Choose between computation on demand, persisted aggregates and projections according to consumption frequency, computational cost and freshness requirements.
 
           Avoid unnecessary duplication, but persist derived representations when doing so provides meaningful value.
+        annotations:
+          - number: 8
+            title: Not everything needs to be resolved immediately
+            slug: not-everything-needs-to-be-resolved-immediately
+            body: |
+              Consider a system that maintains derived information. Whenever the underlying data changes, the system could immediately recompute everything affected by that change.
+
+              Alternatively, it could record that the derived information is no longer current and recompute it when it is next needed.
+
+              If the freshness requirements allow it, I would consider the latter. Some of that information may never be accessed again, or the underlying data might change several more times before anyone needs it.
 
       - title: Retention
         slug: retention
@@ -412,8 +412,6 @@ domains:
               For a computation that runs for hours, I would probably want to preserve intermediate progress. If it also produces external side effects, I would need to consider what happens when only part of the operation succeeds.
 
               Preserving computational progress and ensuring that external side effects are not duplicated are two different problems.
-
-              These are different problems, even though all of them fall under the general concern of recovering from failure.
 
       - title: Automation and control
         slug: automation-and-control
@@ -638,25 +636,6 @@ domains:
 
           Separate broad architectural improvements and refactoring into their own work where doing so improves manageability and reviewability.
 
-      - title: Collaborative engineering
-        slug: collaborative-engineering
-        body: |
-          Engineering should be a collaborative exercise in reasoning, not merely a division of implementation work.
-
-          Encourage independent judgement, constructive disagreement and discussion of consequential decisions. Be willing to question your own assumptions and learn from the reasoning of others.
-
-          Whether working with another engineer or an AI agent, the objective is not only to produce good software but also to improve our understanding of what we are building.
-        annotations:
-          - number: 12
-            title: An agent that disagrees with me
-            slug: an-agent-that-disagrees-with-me
-            body: |
-              When I provide an agent with my engineering principles, I don't want it to follow them unconditionally. I want it to recognise when a principle might be inappropriate, when two principles conflict or when my reasoning is based on an incorrect assumption.
-
-              An agent that consistently agrees with me may be very efficient at reinforcing my existing blind spots.
-
-              I want my principles to guide reasoning, not replace it.
-
       - title: Understanding and ownership
         slug: understanding-and-ownership
         body: |
@@ -679,4 +658,23 @@ domains:
               I would be much less comfortable doing the same for a change to authentication, transaction boundaries or data deletion. In those cases, I would want to examine the assumptions, implementation and failure scenarios more closely.
 
               Delegating implementation should not mean delegating accountability.
+
+      - title: Collaborative engineering
+        slug: collaborative-engineering
+        body: |
+          Engineering should be a collaborative exercise in reasoning, not merely a division of implementation work.
+
+          Encourage independent judgement, constructive disagreement and discussion of consequential decisions. Be willing to question your own assumptions and learn from the reasoning of others.
+
+          Whether working with another engineer or an AI agent, the objective is not only to produce good software but also to improve our understanding of what we are building.
+        annotations:
+          - number: 12
+            title: An agent that disagrees with me
+            slug: an-agent-that-disagrees-with-me
+            body: |
+              When I provide an agent with my engineering principles, I don't want it to follow them unconditionally. I want it to recognise when a principle might be inappropriate, when two principles conflict or when my reasoning is based on an incorrect assumption.
+
+              An agent that consistently agrees with me may be very efficient at reinforcing my existing blind spots.
+
+              I want my principles to guide reasoning, not replace it.
 
