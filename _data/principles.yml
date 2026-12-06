@@ -21,7 +21,7 @@ domains:
         body: |
           Evaluate components within their surrounding systems, infrastructure, constraints and architectural philosophy.
 
-          Evaluate decisions at both the component and the system scale.
+          A simpler solution for an individual component can make the overall system more complex.
 
           Respect existing architectural decisions without treating them as immutable. Correct existing problems when necessary, but do not unnecessarily expand the scope of every new task.
         annotations:
@@ -411,6 +411,8 @@ domains:
 
               For a computation that runs for hours, I would probably want to preserve intermediate progress. If it also produces external side effects, I would need to consider what happens when only part of the operation succeeds.
 
+              Preserving computational progress and ensuring that external side effects are not duplicated are two different problems.
+
               These are different problems, even though all of them fall under the general concern of recovering from failure.
 
       - title: Automation and control
@@ -664,7 +666,9 @@ domains:
 
           Confidence in unfamiliar implementation details should be supported by contracts, tests, established knowledge and observable behaviour.
 
-          Delegating implementation does not remove responsibility for understanding the system, and the depth of understanding required should increase with the consequences of being wrong.
+          Delegating implementation does not remove the responsibility to understand the system.
+
+          The depth of understanding should scale with the consequences of being wrong.
         annotations:
           - number: 11
             title: How much of generated code do I need to understand?
