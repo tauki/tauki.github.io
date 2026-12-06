@@ -1,0 +1,47 @@
+<div class="principles-toolbar">
+  <button type="button" id="show-all-toggle" aria-pressed="false">Compact view</button>
+</div>
+{% for domain in site.data.principles.domains %}
+<section class="domain" aria-labelledby="{{ domain.slug }}">
+  <h2 id="{{ domain.slug }}">{{ domain.number }}. {{ domain.title | escape }}</h2>
+  <div class="carousel" data-carousel data-domain="{{ domain.slug }}">
+    <div class="carousel-viewport" tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ domain.title | escape }} principles">
+      {% for principle in domain.principles %}
+      <article class="principle-card" id="{{ principle.slug }}">
+        <h3>{{ principle.title | escape }}</h3>
+        <button type="button" class="copy-link" data-slug="{{ principle.slug }}" aria-label="Copy link to {{ principle.title | escape }}" title="Copy link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+        </button>
+        {% assign paragraphs = principle.body | strip | newline_to_br | split: "<br />" %}
+        {% for paragraph in paragraphs %}
+          {% assign text = paragraph | strip %}
+          {% if text != "" %}
+          <p>{{ text | escape }}</p>
+          {% endif %}
+        {% endfor %}
+        {% for annotation in principle.annotations %}
+        <aside class="principle-annotation" id="{{ annotation.slug }}">
+          <button type="button" class="principle-note-toggle" aria-expanded="false" aria-controls="{{ annotation.slug }}-body">Note</button>
+          <div class="principle-annotation-body" id="{{ annotation.slug }}-body">
+            <h4 class="principle-annotation-title">{{ annotation.title | escape }}</h4>
+            {% assign note_paragraphs = annotation.body | strip | newline_to_br | split: "<br />" %}
+            {% for paragraph in note_paragraphs %}
+              {% assign text = paragraph | strip %}
+              {% if text != "" %}
+              <p>{{ text | escape }}</p>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </aside>
+        {% endfor %}
+      </article>
+      {% endfor %}
+    </div>
+    <div class="carousel-controls">
+      <button type="button" class="carousel-nav" data-prev aria-label="Previous principle in {{ domain.title | escape }}">‹</button>
+      <span class="carousel-status" aria-live="polite" aria-atomic="true">1 / {{ domain.principles.size }}</span>
+      <button type="button" class="carousel-nav" data-next aria-label="Next principle in {{ domain.title | escape }}">›</button>
+    </div>
+  </div>
+</section>
+{% endfor %}
