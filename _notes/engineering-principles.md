@@ -14,7 +14,7 @@ published: true
 
 <p>With every passing year, it seems to take less effort to go from an idea to a working piece of software. Yet the foundations of good engineering still rest on principles that were carefully thought out decades ago.</p>
 
-<p>With the right abstractions and automation in place, we can spend less time thinking about how things work under the hood and more time thinking about what we want to achieve. We can explore ideas, test assumptions and navigate uncertainty with considerably less effort than before. As engineering becomes easier, it becomes increasingly important to be deliberate about the architectural decisions we make.</p>
+<p>With the right abstractions and automation in place, we can spend less time thinking about how things work under the hood and more time thinking about what we want to achieve. We can explore ideas, test assumptions and navigate uncertainty with considerably less effort than before. As implementation becomes cheaper, it becomes increasingly important to be deliberate about the architectural decisions we make.</p>
 
 <p>But when we no longer need to understand every detail of how something is built, how do we make sure it embodies the qualities we intended it to have?</p>
 
