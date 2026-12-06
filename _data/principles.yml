@@ -21,7 +21,7 @@ domains:
         body: |
           Evaluate components within their surrounding systems, infrastructure, constraints and architectural philosophy.
 
-          Evaluate decisions at both scales.
+          Evaluate decisions at both the component and the system scale.
 
           Respect existing architectural decisions without treating them as immutable. Correct existing problems when necessary, but do not unnecessarily expand the scope of every new task.
         annotations:
@@ -664,7 +664,7 @@ domains:
 
           Confidence in unfamiliar implementation details should be supported by contracts, tests, established knowledge and observable behaviour.
 
-          Delegating implementation does not remove responsibility for understanding the system at the appropriate level.
+          Delegating implementation does not remove responsibility for understanding the system, and the depth of understanding required should increase with the consequences of being wrong.
         annotations:
           - number: 11
             title: How much of generated code do I need to understand?
