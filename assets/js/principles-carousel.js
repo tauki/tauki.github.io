@@ -107,15 +107,26 @@
     return el;
   }
 
+  function openAnnotation(note) {
+    if (!note) return;
+    note.classList.add('is-open');
+    const toggle = note.querySelector('.principle-note-toggle');
+    if (toggle) toggle.setAttribute('aria-expanded', 'true');
+  }
+
   function applyHash(instant) {
     const el = cardFromHash();
     if (!el) return;
 
-    const carousel = el.closest('[data-carousel]');
-    if (carousel && el.classList.contains('principle-card') && isCompact()) {
-      const idx = cards(carousel).indexOf(el);
+    const card = el.classList.contains('principle-card') ? el : el.closest('.principle-card');
+    const carousel = card ? card.closest('[data-carousel]') : null;
+    const note = el.classList.contains('principle-annotation') ? el : el.closest('.principle-annotation');
+
+    if (carousel && card && isCompact()) {
+      const idx = cards(carousel).indexOf(card);
       if (idx >= 0) goTo(carousel, idx, true);
     }
+    if (note) openAnnotation(note);
 
     const target = el;
     requestAnimationFrame(() => {
@@ -213,6 +224,17 @@
           event.preventDefault();
           const slug = button.getAttribute('data-slug');
           if (slug) copyLink(button, slug);
+        });
+      });
+
+      carousel.querySelectorAll('.principle-note-toggle').forEach((button) => {
+        button.addEventListener('click', function () {
+          const note = button.closest('.principle-annotation');
+          const open = note.classList.toggle('is-open');
+          button.setAttribute('aria-expanded', String(open));
+          if (isCompact()) {
+            requestAnimationFrame(() => goTo(carousel, Number(carousel.dataset.index || currentIndex(carousel)), true));
+          }
         });
       });
     });

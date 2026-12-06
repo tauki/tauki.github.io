@@ -267,3 +267,83 @@ html.js-carousels.compact-view .principle-card {
 .principles-page blockquote cite a:hover {
   color: var(--link-color);
 }
+
+/* Annotations.
+   List, mobile and no-JS: inline under the principle, in the same voice as
+   the site's margin notes (smaller type, meta colour, a left rule).
+   The right margin on this page belongs to the table of contents, and these
+   notes are too long to share it.
+   Compact view on a wide screen collapses each one to a Note control.
+   The collapsed control is part of the card, so it counts toward the deck
+   height. Opening it can make that deck taller. */
+.principle-annotation {
+  margin: 1.15em 0 0;
+  padding: 0.15em 0 0.1em 12px;
+  border-left: 2px solid var(--border-color);
+  color: var(--meta-color);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  scroll-margin-top: 1.5rem;
+}
+
+.principle-annotation-title {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--heading-color);
+  margin: 0 0 0.45em;
+}
+
+.principle-annotation p {
+  margin: 0 0 0.75em;
+}
+
+.principle-annotation p:last-child {
+  margin-bottom: 0;
+}
+
+.principle-note-toggle {
+  display: none;
+  align-items: center;
+  margin-top: 0.9em;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--text-color);
+  background: var(--code-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.principle-note-toggle:hover,
+.principle-note-toggle:focus-visible,
+.principle-note-toggle[aria-expanded="true"] {
+  border-color: var(--link-color);
+  color: var(--link-color);
+}
+
+@media (min-width: 1001px) {
+  html.js-carousels.compact-view .principle-annotation {
+    margin-top: 0;
+    padding: 0;
+    border-left: none;
+  }
+
+  html.js-carousels.compact-view .principle-note-toggle {
+    display: inline-flex;
+  }
+
+  html.js-carousels.compact-view .principle-annotation:not(.is-open) .principle-annotation-body {
+    display: none;
+  }
+
+  html.js-carousels.compact-view .principle-annotation.is-open .principle-annotation-body {
+    display: block;
+    margin-top: 0.85em;
+    padding-left: 12px;
+    border-left: 2px solid var(--border-color);
+  }
+}

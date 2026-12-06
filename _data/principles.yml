@@ -21,9 +21,17 @@ domains:
         body: |
           Evaluate components within their surrounding systems, infrastructure, constraints and architectural philosophy.
 
-          The simplest solution for an individual component does not necessarily produce the simplest overall system. Evaluate decisions at both scales.
+          Evaluate decisions at both scales.
 
           Respect existing architectural decisions without treating them as immutable. Correct existing problems when necessary, but do not unnecessarily expand the scope of every new task.
+        annotations:
+          - number: 2
+            title: Five documents a day
+            slug: five-documents-a-day
+            body: |
+              If I need to process five PDF documents a day, I probably don't need to design a distributed processing system for it.
+
+              But if the surrounding system already has a queue and workers that manage similar workloads, I would likely use them. I would be able to reuse the existing mechanisms for monitoring, retries and failure handling rather than maintain a separate execution path just for these five documents.
 
       - title: Proportional complexity
         slug: proportional-complexity
@@ -51,6 +59,16 @@ domains:
           Distinguish observed outcomes from assumptions and predicted benefits. State uncertainty, seek relevant evidence and expertise and revise decisions when implementation or measurement changes what is known.
 
           Human attention and cognitive effort are finite engineering resources.
+        annotations:
+          - number: 6
+            title: Discovering constraints rather than inventing them
+            slug: discovering-constraints-rather-than-inventing-them
+            body: |
+              Before introducing dedicated indexing infrastructure to search through thousands of documents, I would first measure how far a simpler approach can take me.
+
+              Perhaps the existing approach is sufficient. Perhaps the bottleneck is somewhere I hadn't anticipated. Either way, I would have something concrete to inform my next decision.
+
+              I would rather discover the constraints of a problem than invent them.
 
   - number: 2
     title: System architecture
@@ -64,6 +82,16 @@ domains:
           When modifying an existing component, evaluate the change against that component's responsibilities and its consumers, rather than only the feature that exposed the need for change.
 
           Responsibility boundaries should improve local reasoning and justify their existence.
+        annotations:
+          - number: 1
+            title: Knowing what not to own
+            slug: knowing-what-not-to-own
+            body: |
+              A product that integrates with AI agents doesn't need to implement its own agent harness, the infrastructure responsible for managing conversations, context and tool execution. It might be better served by exposing well-defined interfaces that existing agents can interact with.
+
+              Just because a capability belongs in a workflow doesn't mean it belongs in every system participating in that workflow.
+
+              Establishing boundaries is as much about deciding what not to own as deciding what to build.
 
       - title: Abstraction
         slug: abstraction
@@ -84,6 +112,16 @@ domains:
           Consequential business behaviour should be visible at the appropriate level. Components should not silently perform unrelated responsibilities.
 
           Encapsulation is appropriate when it protects the component's own contract, invariants and implementation details.
+        annotations:
+          - number: 4
+            title: Where should a notification originate?
+            slug: where-should-a-notification-originate
+            body: |
+              Consider an operation that creates an order and subsequently notifies the customer. I would generally prefer the application workflow to express these responsibilities explicitly rather than hide notification delivery inside the order creation component.
+
+              If I later need to create an order without notifying the customer, I shouldn't have to modify the internals of order creation to accommodate that.
+
+              Encapsulation should hide implementation details, not consequential behaviour.
 
       - title: Architectural composition
         slug: architectural-composition
@@ -129,11 +167,19 @@ domains:
 
           Recovery is not always retrying; sometimes failing explicitly and preserving evidence is the correct outcome.
 
-          Checkpointing does not guarantee exactly-once side effects.
-
           Components should own reconciliation of their state. Higher-level orchestration should coordinate convergence without duplicating domain-specific repair logic.
 
           Represent unresolved inconsistencies honestly rather than forcing recovery without sufficient understanding.
+        annotations:
+          - number: 8
+            title: Not everything needs to be resolved immediately
+            slug: not-everything-needs-to-be-resolved-immediately
+            body: |
+              Consider a system that maintains derived information. Whenever the underlying data changes, the system could immediately recompute everything affected by that change.
+
+              Alternatively, it could record that the derived information is no longer current and recompute it when it is next needed.
+
+              If the freshness requirements allow it, I would consider the latter. Some of that information may never be accessed again, or the underlying data might change several more times before anyone needs it.
 
   - number: 3
     title: Code craftsmanship
@@ -172,6 +218,16 @@ domains:
           Use comments to explain non-obvious reasoning, constraints, assumptions and unusual implementation decisions.
 
           Avoid comments that merely repeat what the code already communicates.
+        annotations:
+          - number: 9
+            title: What is worth recording?
+            slug: what-is-worth-recording
+            body: |
+              With AI agents, it is easy to generate documentation for almost every part of a system. But I am generally more interested in why a particular implementation exists than in a description of what it does.
+
+              A comment explaining an unusual decision, a constraint that isn't apparent from the code or why an apparently simpler alternative was rejected could save someone hours of investigation later.
+
+              A comment describing something I can already understand from reading the code is unlikely to do the same.
 
       - title: Types and state
         slug: types-and-state
@@ -223,6 +279,16 @@ domains:
           Understand why a technology fits the problem better before introducing it.
 
           Consider the direction of the system rather than waiting for predictable limitations to become actual problems.
+        annotations:
+          - number: 5
+            title: Familiarity is not always a justification
+            slug: familiarity-is-not-always-a-justification
+            body: |
+              I might be more productive in one programming language than another. But if I were building a native desktop application, I wouldn't automatically choose the language I know best.
+
+              I would also consider how well it integrates with the operating system, what the ecosystem provides and how much additional work I would be taking on to compensate for its limitations.
+
+              The convenience of building something and the suitability of what gets built are different concerns.
 
       - title: Justified adoption
         slug: justified-adoption
@@ -270,6 +336,16 @@ domains:
           Choose read mechanisms according to schema coupling, query requirements and overall complexity.
 
           When multiple storage systems exist, establish authoritative ownership and define how data moves between them.
+        annotations:
+          - number: 3
+            title: Referencing rather than replicating
+            slug: referencing-rather-than-replicating
+            body: |
+              When a system needs access to information that already exists elsewhere, my first consideration would be whether maintaining a reference is sufficient.
+
+              Every additional copy introduces questions about consistency, freshness, lifecycle and ownership. There are legitimate reasons to replicate information, such as availability and performance, but I would want to understand which of those problems I'm solving.
+
+              Having access to information and owning that information are two different responsibilities.
 
       - title: Derived data
         slug: derived-data
@@ -326,6 +402,16 @@ domains:
           Manual intervention can be acceptable for infrequent internal operations. Customer-facing systems generally require stronger operational guarantees.
 
           Improve reliability incrementally without deferring essential correctness or safety requirements.
+        annotations:
+          - number: 7
+            title: Not everything needs durable execution
+            slug: not-everything-needs-durable-execution
+            body: |
+              If a computation takes a few seconds and can safely be repeated, I might be perfectly comfortable restarting it after a failure.
+
+              For a computation that runs for hours, I would probably want to preserve intermediate progress. If it also produces external side effects, I would need to consider what happens when only part of the operation succeeds.
+
+              These are different problems, even though all of them fall under the general concern of recovering from failure.
 
       - title: Automation and control
         slug: automation-and-control
@@ -468,6 +554,16 @@ domains:
           A product can be highly valuable even when users rarely need to open or directly interact with it.
 
           Engagement remains a useful signal when it correlates with actual value.
+        annotations:
+          - number: 10
+            title: A product I rarely need to open
+            slug: a-product-i-rarely-need-to-open
+            body: |
+              If a product helps someone accomplish their work through tools they already use, I wouldn't consider infrequent interaction with the product itself a problem.
+
+              Introducing another interface, another notification or another place to check for information might improve engagement while making the user's actual workflow worse.
+
+              Sometimes the most valuable software is the software that demands the least attention.
 
       - title: Defaults and control
         slug: defaults-and-control
@@ -548,6 +644,16 @@ domains:
           Encourage independent judgement, constructive disagreement and discussion of consequential decisions. Be willing to question your own assumptions and learn from the reasoning of others.
 
           Whether working with another engineer or an AI agent, the objective is not only to produce good software but also to improve our understanding of what we are building.
+        annotations:
+          - number: 12
+            title: An agent that disagrees with me
+            slug: an-agent-that-disagrees-with-me
+            body: |
+              When I provide an agent with my engineering principles, I don't want it to follow them unconditionally. I want it to recognise when a principle might be inappropriate, when two principles conflict or when my reasoning is based on an incorrect assumption.
+
+              An agent that consistently agrees with me may be very efficient at reinforcing my existing blind spots.
+
+              I want my principles to guide reasoning, not replace it.
 
       - title: Understanding and ownership
         slug: understanding-and-ownership
@@ -559,6 +665,14 @@ domains:
           Confidence in unfamiliar implementation details should be supported by contracts, tests, established knowledge and observable behaviour.
 
           Delegating implementation does not remove responsibility for understanding the system at the appropriate level.
+        annotations:
+          - number: 11
+            title: How much of generated code do I need to understand?
+            slug: how-much-of-generated-code-do-i-need-to-understand
+            body: |
+              I would be comfortable accepting an agent's implementation of a straightforward data transformation after verifying its behaviour without reading every line of code.
 
-          The depth of understanding required should increase with the consequences of being wrong.
+              I would be much less comfortable doing the same for a change to authentication, transaction boundaries or data deletion. In those cases, I would want to examine the assumptions, implementation and failure scenarios more closely.
+
+              Delegating implementation should not mean delegating accountability.
 
