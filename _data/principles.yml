@@ -1,5 +1,4 @@
 # Engineering principles, version 1.0.
-# Omitted from the source profile: Preamble and Applying this profile.
 version: "1.0"
 omitted:
   - Preamble
