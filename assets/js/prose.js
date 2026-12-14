@@ -109,61 +109,101 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    const RAIL_MQ = window.matchMedia('(min-width: 1001px)');
+
+    function setProseTocCollapsed(tocContainer, collapsed) {
+        const content = tocContainer.querySelector('.toc-content');
+        const headerBtn = tocContainer.querySelector('.toc-header');
+        const btn = tocContainer.querySelector('.toc-toggle-btn');
+        if (!content || !headerBtn) return;
+        content.classList.toggle('collapsed', collapsed);
+        headerBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        if (btn) btn.textContent = collapsed ? '▼' : '▲';
+    }
+
     function initProseTOC() {
         const tocContainer = document.getElementById('toc-sidebar');
+        const layout = document.querySelector('.reading-layout');
+        const rail = document.querySelector('.reading-layout .rail');
         if (!tocContainer) return;
 
-        const isMobile = window.innerWidth <= 1000;
-        const buttonText = isMobile ? '▲' : '▼'; // If collapsed (mobile), button should show expand arrow (▲)? No, wait. 
-        // Logic check: 
-        // Expanded: ▼ (shows content)
-        // Collapsed: ▲ (shows header only, click to expand)
+        if (filteredNotes.length === 0) {
+            tocContainer.hidden = true;
+            if (layout) layout.classList.add('reading-layout--no-rail');
+            return;
+        }
 
-        // Let's verify standard behavior:
-        // Originally: <button>▼</button> and not collapsed. 
+        const isCollapsed = !RAIL_MQ.matches;
 
-        // If we want collapsed by default on mobile:
-        const initialClass = isMobile ? ' toc-content collapsed' : ' toc-content';
-        const initialButton = isMobile ? '▲' : '▼';
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.className = 'toc-header';
+        headerBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
 
-        let tocHTML = `
-      <div class="toc-header">
-        <span class="toc-title">On this page</span>
-        <button class="toc-toggle-btn">${initialButton}</button>
-      </div>
-      <div class="${initialClass}">
-        <ul class="toc-list">
-    `;
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'toc-title';
+        titleSpan.textContent = 'On this page';
+
+        const toggleSpan = document.createElement('span');
+        toggleSpan.className = 'toc-toggle-btn';
+        toggleSpan.setAttribute('aria-hidden', 'true');
+        toggleSpan.textContent = isCollapsed ? '▼' : '▲';
+
+        headerBtn.append(titleSpan, toggleSpan);
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = isCollapsed ? 'toc-content collapsed' : 'toc-content';
+
+        const listEl = document.createElement('ul');
+        listEl.className = 'toc-list';
 
         filteredNotes.forEach(note => {
             const id = 'prose-' + note.slug;
-            tocHTML += `<li class="toc-h2"><a href="#${id}" class="prose-toc-link" data-slug="${note.slug}">${note.title}</a></li>`;
-        });
+            const li = document.createElement('li');
+            li.className = 'toc-h2';
 
-        tocHTML += '</ul></div>';
-        tocContainer.innerHTML = tocHTML;
-        tocContainer.style.display = 'block';
-
-        document.querySelectorAll('.prose-toc-link').forEach(link => {
+            const link = document.createElement('a');
+            link.href = `#${id}`;
+            link.className = 'prose-toc-link';
+            link.setAttribute('data-slug', note.slug);
+            link.textContent = note.title;
             link.addEventListener('click', handleTocClick);
+
+            li.appendChild(link);
+            listEl.appendChild(li);
         });
 
-        const header = tocContainer.querySelector('.toc-header');
-        // Remove old listener to avoid duplicates if re-init
-        const newHeader = header.cloneNode(true);
-        header.parentNode.replaceChild(newHeader, header);
+        contentDiv.appendChild(listEl);
+        tocContainer.replaceChildren(headerBtn, contentDiv);
+        tocContainer.dataset.tocOwner = 'prose';
+        tocContainer.hidden = false;
+        tocContainer.style.display = '';
+        if (layout) layout.classList.remove('reading-layout--no-rail');
+        if (rail) rail.hidden = false;
 
-        newHeader.addEventListener('click', () => {
-            const content = tocContainer.querySelector('.toc-content');
-            const btn = tocContainer.querySelector('.toc-toggle-btn');
-            content.classList.toggle('collapsed');
-            btn.textContent = content.classList.contains('collapsed') ? '▼' : '▲';
+        headerBtn.addEventListener('click', () => {
+            const willExpand = contentDiv.classList.contains('collapsed');
+            setProseTocCollapsed(tocContainer, !willExpand);
         });
     }
 
+    let lastProseRailMode = RAIL_MQ.matches;
+    function syncResponsiveProseToc() {
+        const railNow = RAIL_MQ.matches;
+        if (railNow === lastProseRailMode) return;
+        lastProseRailMode = railNow;
+        const tocContainer = document.getElementById('toc-sidebar');
+        if (tocContainer && tocContainer.dataset.tocOwner === 'prose' && !tocContainer.hidden) {
+            setProseTocCollapsed(tocContainer, !railNow);
+        }
+    }
+
+    RAIL_MQ.addEventListener('change', syncResponsiveProseToc);
+    window.addEventListener('resize', syncResponsiveProseToc);
+
     function handleTocClick(e) {
         e.preventDefault();
-        const slug = e.target.getAttribute('data-slug');
+        const slug = e.currentTarget.getAttribute('data-slug');
         const targetId = 'prose-' + slug;
         const targetElement = document.getElementById(targetId);
 
@@ -189,20 +229,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (targetMonthIndex === -1) return;
 
-        const loadLoop = setInterval(() => {
-            if (currentMonthIndex > targetMonthIndex) {
-                clearInterval(loadLoop);
-                setTimeout(() => {
-                    const targetElement = document.getElementById('prose-' + slug);
-                    if (targetElement) {
-                        targetElement.scrollIntoView({ behavior: 'smooth' });
-                        updateActiveTocLink('prose-' + slug);
-                    }
-                }, 100);
-            } else {
-                renderNextBatch();
+        while (currentMonthIndex <= targetMonthIndex && currentMonthIndex < monthKeys.length) {
+            renderNextBatch();
+        }
+
+        requestAnimationFrame(() => {
+            const targetElement = document.getElementById('prose-' + slug);
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth' });
+                updateActiveTocLink('prose-' + slug);
             }
-        }, 50);
+        });
     }
 
     function updateActiveTocLink(id) {

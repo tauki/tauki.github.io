@@ -13,7 +13,7 @@
         rel="stylesheet">
     <link rel="icon" type="image/png" href="/assets/images/favicon.png">
     <link rel="stylesheet" href="/assets/css/style.css?v={{ site.time | date: '%s' }}">
-    <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ " /feed.xml" | relative_url }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ '/feed.xml' | relative_url }}">
 </head>
 
 <body>
@@ -49,10 +49,19 @@
                             {{ content }}
                         </div>
 
+                        {% assign valid_affiliates = "" | split: "" %}
                         {% if page.affiliates %}
+                        {% for affiliate in page.affiliates %}
+                        {% assign clean_url = affiliate.url | strip %}
+                        {% if clean_url != "" %}
+                        {% assign valid_affiliates = valid_affiliates | push: affiliate %}
+                        {% endif %}
+                        {% endfor %}
+                        {% endif %}
+                        {% if valid_affiliates.size > 0 %}
                         <div class="affiliate-section">
                             <div class="buy-buttons">
-                                {% for affiliate in page.affiliates %}
+                                {% for affiliate in valid_affiliates %}
                                 <a href="{{ affiliate.url }}" class="buy-btn vendor-{{ affiliate.vendor | slugify }}"
                                     target="_blank" rel="noopener noreferrer">
                                     Buy on {{ affiliate.vendor }}
@@ -76,15 +85,12 @@
         </div>
     </main>
 
-    <footer class="site-footer">
-        <div class="wrapper">
-        </div>
-    </footer>
+    {% include footer.html %}
 
     {% include search-modal.html %}
 
     <script src="/assets/js/search.js?v={{ site.time | date: '%s' }}"></script>
-    <script src="/assets/js/main.js?v={{ site.time | date: '%s' }}"></script>
+    <script src="/assets/js/main.js?v={{ site.time | date: '%s' }}-rail6"></script>
 </body>
 
 </html>

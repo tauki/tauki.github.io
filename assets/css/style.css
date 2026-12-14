@@ -140,6 +140,8 @@ code {
   padding: 2px 4px;
   border-radius: 3px;
   color: var(--text-color);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 pre {
@@ -178,6 +180,7 @@ pre code {
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
 }
 
 .post {
@@ -189,7 +192,6 @@ pre code {
 .post-content {
   width: 100%;
   max-width: 760px;
-  /* Widened from 700px */
   margin-left: 0;
   margin-right: auto;
   position: relative;
@@ -198,68 +200,106 @@ pre code {
 .post-header {
   width: 100%;
   max-width: 760px;
-  /* Match content width */
   margin-left: 0;
   margin-right: auto;
   text-align: left;
-  /* Left align header */
 }
 
-.site-footer .wrapper {
+/* Reading layout: prose + rail (no float wrap) */
+.post-content.reading-layout,
+.reading-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+  column-gap: 2rem;
+  align-items: start;
+  max-width: none;
   width: 100%;
-  max-width: 760px;
-  /* Match content width */
-  margin-left: 0;
-  margin-right: auto;
+  position: relative;
+  /* Prevent scroll anchoring from shifting the page while we clear/place notes */
+  overflow-anchor: none;
 }
 
-/* TOC Sidebar */
+.reading-layout.reading-layout--no-rail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.reading-layout.reading-layout--no-rail .rail {
+  display: none;
+}
+
+.prose-main {
+  min-width: 0;
+  max-width: 760px;
+}
+
+.prose-main h2,
+.prose-main h3 {
+  scroll-margin-top: 80px;
+}
+
+.rail {
+  position: relative;
+  min-height: 100%;
+}
+
 .toc-sidebar {
-  float: right;
-  clear: right;
-  margin-right: -42%;
-  width: 38%;
-  position: -webkit-sticky;
   position: sticky;
-  top: 20px;
-  max-height: calc(100vh - 40px);
-  overflow-y: auto;
-  z-index: 100;
-  /* Increased z-index */
+  top: 72px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg-color);
-  padding: 15px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: calc(100vh - 88px);
+  font-family: var(--font-sans);
+}
+
+.toc-sidebar[hidden] {
+  display: none;
 }
 
 .toc-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
+  width: 100%;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
   cursor: pointer;
-  margin-bottom: 10px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   user-select: none;
 }
 
 .toc-toggle-btn {
-  background: none;
-  border: none;
   color: var(--meta-color);
-  font-size: 0.8rem;
-  cursor: pointer;
+  font-size: 0.7rem;
+  line-height: 1;
 }
 
 .toc-title {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
   color: var(--meta-color);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.08em;
+  margin: 0;
 }
 
 .toc-content {
   display: block;
+  margin-top: 10px;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .toc-content.collapsed {
@@ -279,10 +319,13 @@ pre code {
 .toc-list a {
   text-decoration: none;
   color: var(--meta-color);
-  transition: color 0.2s ease;
+  transition: color 0.15s ease, border-color 0.15s ease;
   display: block;
-  font-size: 0.9rem;
-  /* Uniform size */
+  font-size: 0.85rem;
+  line-height: 1.4;
+  border-left: 2px solid transparent;
+  padding-left: 8px;
+  margin-left: -2px;
 }
 
 .toc-list a:hover,
@@ -291,20 +334,17 @@ pre code {
   font-weight: 600;
 }
 
+.toc-list a.active {
+  border-left-color: var(--link-color);
+}
+
 .toc-list .toc-h3 {
-  padding-left: 15px;
-  /* font-size: 0.85rem; Removed to keep size uniform */
+  padding-left: 12px;
 }
 
 .home-layout,
 .home-layout .post-content {
   max-width: 100%;
-}
-
-.site-footer .wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 /* 
@@ -321,17 +361,21 @@ pre code {
 }
 
 .header-left {
-  flex: 1;
+  flex: 0 1 auto;
   text-align: left;
 }
 
 .site-nav {
-  flex: 1;
-  text-align: center;
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 18px;
 }
 
 .header-right {
-  flex: 1;
+  flex: 0 1 auto;
   display: flex;
   justify-content: flex-end;
   align-items: center;
@@ -339,16 +383,14 @@ pre code {
 }
 
 .site-logo {
-  height: 64px;
+  height: 48px;
   width: auto;
   display: block;
   border-radius: 4px;
   margin: 0;
-  /* Ensure no default margins */
 }
 
 .site-title {
-  /* Removed font styles since it's an image now */
   display: flex;
   align-items: center;
   text-decoration: none;
@@ -357,29 +399,19 @@ pre code {
 .site-nav .page-link {
   color: var(--text-color);
   text-decoration: none;
-  margin-left: 20px;
-  font-size: 16px;
+  font-size: 15px;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
 }
 
 .site-nav .page-link:hover {
-  text-decoration: underline;
-}
-
-.social-links-header {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.social-links-header a {
-  color: var(--meta-color);
-  display: flex;
-  align-items: center;
-  transition: color 0.2s ease;
-}
-
-.social-links-header a:hover {
   color: var(--link-color);
+}
+
+.site-nav .page-link[aria-current="page"] {
+  border-bottom-color: var(--heading-color);
+  font-weight: 600;
 }
 
 .theme-toggle {
@@ -388,7 +420,6 @@ pre code {
   cursor: pointer;
   font-size: 20px;
   padding: 0;
-  margin-left: 20px;
   line-height: 1;
   color: var(--text-color);
 }
@@ -639,22 +670,38 @@ pre code {
   background-color: var(--code-bg);
 }
 
-/* Sidenotes */
+/* Sidenotes — desktop rail via absolute placement; open TOC → inline */
 .sidenote,
 .marginnote {
-  float: right;
-  clear: right;
-  margin-right: -42%;
-  /* Match TOC sidebar */
-  width: 38%;
-  /* Match TOC sidebar */
-  margin-top: 0.3rem;
-  margin-bottom: 0;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  vertical-align: baseline;
-  position: relative;
+  display: none;
+  font-size: 0.88rem;
+  line-height: 1.45;
   color: var(--meta-color);
+  font-family: var(--font-sans);
+  border-left: 2px solid color-mix(in srgb, var(--border-color) 70%, var(--link-color));
+  padding-left: 10px;
+  box-sizing: border-box;
+}
+
+.sidenote.note-rail,
+.marginnote.note-rail {
+  display: block;
+  position: absolute;
+  margin: 0;
+  z-index: 1;
+}
+
+.sidenote.note-inline,
+.marginnote.note-inline {
+  display: block;
+  position: static;
+  width: auto;
+  max-width: 100%;
+  margin: 0.85rem 0 1.1rem;
+  background: color-mix(in srgb, var(--code-bg) 45%, var(--bg-color));
+  border-left-width: 3px;
+  border-radius: 0 6px 6px 0;
+  padding: 10px 12px 10px 14px;
 }
 
 .sidenote-number {
@@ -677,28 +724,39 @@ pre code {
 
 .sidenote:before {
   content: counter(sidenote-counter) ". ";
+  top: 0;
 }
 
-/* Marginnote specific */
 .marginnote:before {
   content: none;
 }
 
 input.margin-toggle {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  appearance: none;
 }
 
 label.sidenote-number {
   display: inline;
-  cursor: pointer;
+  cursor: default;
 }
 
-label.margin-toggle:not(.sidenote-number) {
+label.margin-toggle:not(.sidenote-number):not(.symbol) {
   display: none;
 }
 
-.margin-toggle.symbol {
-  cursor: pointer;
+/* Keep ⊕ visible on desktop so rail notes have an in-prose anchor */
+label.margin-toggle.symbol {
+  display: inline;
+  cursor: default;
   font-size: 0.8rem;
   vertical-align: super;
   line-height: 0;
@@ -899,21 +957,64 @@ article.post {
 
 /* Footer */
 .site-footer {
-  padding: 0;
-  margin: 0;
+  margin-top: 64px;
+  border-top: 1px solid var(--border-color);
+  padding: 28px 0 48px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.site-footer .wrapper {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.footer-links a {
+  color: var(--meta-color);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--link-color);
+  text-decoration: underline;
+}
+
+.social-links-footer {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.social-links-footer a {
+  color: var(--meta-color);
+  display: flex;
+}
+
+.social-links-footer a:hover {
+  color: var(--link-color);
 }
 
 /* Header Icons */
 .search-toggle,
-.theme-toggle,
-.rss-toggle {
+.theme-toggle {
   background: none;
   border: none;
   cursor: pointer;
   color: var(--text-color);
   font-size: 1.2rem;
   padding: 5px;
-  margin-left: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -921,29 +1022,8 @@ article.post {
 }
 
 .search-toggle:hover,
-.theme-toggle:hover,
-.rss-toggle:hover {
+.theme-toggle:hover {
   color: var(--link-color);
-}
-
-@media (min-width: 1001px) {
-
-  /* Only apply when sidebar is active */
-  .sidenote.sidenote-pushed-in,
-  .marginnote.sidenote-pushed-in {
-    float: none;
-    width: 100%;
-    margin: 1rem 0;
-    position: static;
-    clear: both;
-    display: block;
-    color: #999;
-    /* Greyed out */
-    border-left: 2px solid #ddd;
-    padding-left: 10px;
-    font-size: 0.85rem;
-    transition: all 0.3s ease;
-  }
 }
 
 @media (max-width: 1000px) {
@@ -953,45 +1033,66 @@ article.post {
     padding-right: 20px;
   }
 
-  .sidenote,
-  .marginnote {
-    float: none;
-    margin: 1rem 0;
-    width: 100%;
-    position: static;
-    clear: both;
-    display: block;
-    /* Always show on mobile */
-    color: var(--meta-color);
-    /* Greyed out */
-    border-left: 2px solid var(--border-color);
-    padding-left: 10px;
-    font-size: 0.85rem;
-    transition: all 0.3s ease;
+  .post-content.reading-layout,
+  .reading-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+
+  .rail {
+    order: -1;
+    margin-bottom: 20px;
   }
 
   .toc-sidebar {
-    float: none;
-    margin: 0 0 20px 0;
-    width: 100%;
     position: static;
-    clear: both;
     max-height: none;
+    margin-bottom: 0;
   }
 
-  .post-content,
-  .post-header {
-    max-width: 100%;
+  .toc-content {
+    max-height: 55vh;
+  }
+
+  .sidenote,
+  .marginnote {
+    display: none;
+    position: static;
+    width: 100%;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+    color: var(--meta-color);
+    border-left: 2px solid var(--border-color);
+    padding-left: 10px;
+  }
+
+  .sidenote.note-rail,
+  .marginnote.note-rail,
+  .sidenote.note-inline,
+  .marginnote.note-inline {
+    display: none;
   }
 
   .margin-toggle:checked+.sidenote,
   .margin-toggle:checked+.marginnote {
     display: block;
+    background: color-mix(in srgb, var(--code-bg) 45%, var(--bg-color));
+    border-left-width: 3px;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 12px 10px 14px;
   }
 
-  .sidenote-number,
+  .post-content,
+  .post-header,
+  .prose-main {
+    max-width: 100%;
+  }
+
+  label.sidenote-number,
   .margin-toggle.symbol {
     display: inline;
+    cursor: pointer;
     text-decoration: underline;
     text-decoration-style: dotted;
     color: var(--link-color);
@@ -1037,8 +1138,12 @@ article.post {
     justify-content: center;
   }
 
+  .site-nav {
+    gap: 6px 14px;
+  }
+
   .site-nav .page-link {
-    margin: 0 10px;
+    margin: 0;
   }
 
   .header-right {
@@ -1176,6 +1281,7 @@ article.post {
 
 .journal-entry {
   margin-bottom: 40px;
+  scroll-margin-top: 80px;
 }
 
 .journal-entry-header {
@@ -1214,8 +1320,8 @@ article.post {
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: var(--font-body);
-  opacity: 0.6;
+  font-family: var(--font-sans);
+  opacity: 0.85;
 }
 
 .journal-tag-btn:hover {
